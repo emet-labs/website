@@ -1,0 +1,61 @@
+---
+/**
+ * "Set up a Probe": one card per Probe SDK, each with the real way to get it,
+ * a copy button, and a link to its setup guide. Facts live in src/config/site.ts.
+ * No SDK is on a public registry yet, and every card says so.
+ */
+import { probe, probeSdks } from '../config/site';
+import CopyChip from './CopyChip.astro';
+import SdkIcon from './SdkIcon.astro';
+---
+
+<ul class="ticks grid gap-px bg-line sm:grid-cols-2" aria-label="Probe SDKs">
+	{
+		probeSdks.map((sdk) => (
+			<li class="flex min-w-0 flex-col bg-paper p-5 sm:p-6">
+				<div class="flex items-center gap-4">
+					<SdkIcon slug={sdk.slug} class="size-12 text-ink" />
+					<div class="min-w-0">
+						<h3 class="font-display text-subhead text-ink">{sdk.name}</h3>
+						<p class="meta text-dusk">{sdk.runtime}</p>
+					</div>
+				</div>
+				<p class="mt-5 text-small text-slate">{sdk.registry}</p>
+				<p class="mt-1 text-small text-dusk">
+					Package <code class="text-ink">{sdk.pkg}</code>, version {probe.version}.
+				</p>
+				<CopyChip value={sdk.install} label={sdk.installLabel} prompt={sdk.slug !== 'elixir'} class="mt-4" />
+				{sdk.note && <p class="mt-3 text-small text-slate">{sdk.note}</p>}
+				<div class="mt-auto flex flex-wrap gap-x-6 pt-4">
+					<a
+						href={`${probe.docsOverview}/${sdk.slug}`}
+						class="link inline-flex min-h-11 items-center text-small font-medium text-ink"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Setup guide ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
+					</a>
+					<a
+						href={sdk.repo}
+						class="link inline-flex min-h-11 items-center text-small font-medium text-dusk hover:text-ink"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Source ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
+					</a>
+				</div>
+			</li>
+		))
+	}
+</ul>
+
+<div class="mt-10 grid gap-8 lg:grid-cols-2">
+	<div>
+		<p class="meta text-dusk">Docs overview, all seven SDKs</p>
+		<CopyChip value={probe.docsOverview} label="docs overview URL" class="mt-3" />
+	</div>
+	<div>
+		<p class="meta text-dusk">Source mirrors on GitHub (MPL-2.0)</p>
+		<CopyChip value={probe.mirrors} label="source mirrors URL" class="mt-3" />
+	</div>
+</div>
