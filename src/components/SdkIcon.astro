@@ -1,0 +1,26 @@
+---
+/**
+ * A Probe SDK badge. The SVG files in public/sdk-icons/ are the source; they are
+ * inlined here so that `currentColor` follows the surrounding text colour. The
+ * badge is decorative: the SDK's name is always written next to it.
+ */
+import dotnet from '../../public/sdk-icons/dotnet.svg?raw';
+import elixir from '../../public/sdk-icons/elixir.svg?raw';
+import go from '../../public/sdk-icons/go.svg?raw';
+import jvm from '../../public/sdk-icons/jvm.svg?raw';
+import python from '../../public/sdk-icons/python.svg?raw';
+import rust from '../../public/sdk-icons/rust.svg?raw';
+import typescript from '../../public/sdk-icons/typescript.svg?raw';
+
+interface Props {
+	slug: 'typescript' | 'go' | 'python' | 'jvm' | 'dotnet' | 'elixir' | 'rust';
+	class?: string;
+}
+
+const { slug, class: className } = Astro.props;
+const icons = { typescript, go, python, jvm, dotnet, elixir, rust };
+// Hide the inner <title> and role from assistive technology: the badge is decorative.
+const svg = icons[slug].replace(/<title>[^<]*<\/title>/, '').replace(/ role="img" aria-label="[^"]*"/, '');
+---
+
+<span aria-hidden="true" class:list={['inline-block shrink-0 [&>svg]:block [&>svg]:size-full', className]} set:html={svg} />

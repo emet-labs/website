@@ -3,9 +3,10 @@ import Button from '../components/Button.astro';
 import Cite from '../components/Cite.astro';
 import ContactSection from '../components/ContactSection.astro';
 import CrossSystem from '../components/CrossSystem.astro';
+import ProbeSetup from '../components/ProbeSetup.astro';
 import RuleExample from '../components/RuleExample.astro';
 import Section from '../components/Section.astro';
-import { links, site } from '../config/site';
+import { links, probe, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // The headline facts, readable in five seconds.
@@ -147,11 +148,11 @@ const deployment = [
 	},
 	{
 		term: 'Packaging',
-		body: 'One signed container image for amd64 and arm64, a reference Docker Compose stack, and a NixOS module. It needs one Postgres database and no other proprietary service.',
+		body: 'Self-hosted from a signed container image, with a reference Docker Compose stack and a NixOS module. The stack and the module exist and are tested, but they are not yet a published, signed install channel. It needs one Postgres database.',
 	},
 	{
 		term: 'Network',
-		body: 'No telemetry and no outbound network calls by default, so an install can run air-gapped.',
+		body: 'Designed for no telemetry and no outbound network calls by default, so an install can run air-gapped.',
 	},
 	{
 		term: 'Open and closed',
@@ -159,7 +160,7 @@ const deployment = [
 	},
 	{
 		term: 'Trusting a closed core',
-		body: 'We publish the semantics and an open conformance corpus, ship reproducible signed builds with an SBOM, and offer source review under NDA.',
+		body: 'Planned: published semantics and an open conformance corpus, reproducible signed builds with an SBOM, and source review under NDA.',
 	},
 	{
 		term: 'No hidden gaps',
@@ -171,12 +172,12 @@ const deployment = [
 const status = [
 	{
 		label: 'Instrumentation SDKs',
-		state: 'Source published',
-		body: 'Open source under MPL-2.0: TypeScript, Python, Go, JVM, .NET, Elixir and Rust.',
-		href: links.github,
-		linkLabel: 'GitHub',
+		state: 'Public source mirrors',
+		body: `Open source under MPL-2.0, version ${probe.version}: TypeScript, Python, Go, JVM, .NET, Elixir and Rust. Not yet on package registries.`,
+		href: '#probe',
+		linkLabel: 'Set up a Probe',
 	},
-	{ label: 'Documentation', state: 'Early', body: 'In progress, alongside the product.', href: `${links.docs}/sentinel`, linkLabel: 'Docs' },
+	{ label: 'Documentation', state: 'Early', body: 'Install guides for all seven SDKs, and a quickstart.', href: `${links.docs}/sentinel`, linkLabel: 'Docs' },
 	{
 		label: 'Prevention',
 		state: 'In development',
@@ -211,7 +212,8 @@ const status = [
 			<a href="/research/#rv" class="link font-medium text-ink">What is runtime verification? →</a>
 		</p>
 		<div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-			<Button href={links.email}>Talk to us</Button>
+			<Button href="#probe">Set up a Probe</Button>
+			<a href={links.email} class="link inline-flex min-h-11 items-center text-small font-medium">Talk to us</a>
 			<a href="#example" class="link inline-flex min-h-11 items-center text-small font-medium">See an example</a>
 			<a href="#deploy" class="link inline-flex min-h-11 items-center text-small font-medium">Deployment</a>
 			<a href={`${links.docs}/sentinel`} class="link inline-flex min-h-11 items-center text-small font-medium" target="_blank" rel="noopener noreferrer">
@@ -230,6 +232,32 @@ const status = [
 			}
 		</dl>
 	</header>
+
+	<Section id="probe" label="Set up a Probe">
+		<div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
+			<p class="statement lg:col-span-4">
+				A Probe is a small library in your service.{' '}
+				<span class="quiet">It reports what the service did.</span>
+			</p>
+			<div class="measure space-y-4 text-body text-slate lg:col-span-7 lg:col-start-6">
+				<p>
+					Pick the language of the service that you want to check. Each Probe sends its events to Sentinel over
+					OpenTelemetry (OTLP over HTTP), and all seven send the same evidence, so a system in mixed languages
+					stays comparable.
+				</p>
+				<p>
+					<span class="font-medium text-ink">Where to get them today.</span> The SDKs are open source under MPL-2.0, version{' '}
+					{probe.version}. None is on a public package registry yet (not npm, PyPI, Maven Central, NuGet, Hex
+					or crates.io). Each one installs from its public source mirror, with the commands below. Sentinel
+					itself is in private development, so these SDKs have no public server to send to yet.{' '}
+					<a href={probe.connectDocs} class="link font-medium text-ink" target="_blank" rel="noopener noreferrer">Connect a Probe to Sentinel ↗<span class="sr-only"> (opens in a new tab)</span></a>
+				</p>
+			</div>
+		</div>
+		<div class="mt-12">
+			<ProbeSetup />
+		</div>
+	</Section>
 
 	<Section id="example" index="01" label="How it works, in one example">
 		<div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -433,7 +461,7 @@ const status = [
 					<dt class="meta text-dusk sm:pt-1.5">SDKs</dt>
 					<dd class="text-body text-slate">
 						TypeScript, Python, Go, JVM, .NET, Elixir and Rust. Open source, under MPL-2.0.{' '}
-						<a href={links.github} class="link text-ink" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="sr-only"> (opens in a new tab)</span></a>
+						<a href="#probe" class="link text-ink">Set up a Probe →</a>
 					</dd>
 				</div>
 				<div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">

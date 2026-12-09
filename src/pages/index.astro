@@ -2,8 +2,10 @@
 import Button from '../components/Button.astro';
 import ContactSection from '../components/ContactSection.astro';
 import Section from '../components/Section.astro';
+import SdkIcon from '../components/SdkIcon.astro';
 import StoryTrace from '../components/StoryTrace.astro';
 import TraceField from '../components/TraceField.astro';
+import { probe, probeSdks } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const work = [
@@ -32,6 +34,7 @@ const work = [
 			</p>
 			<div class="flex flex-wrap items-center gap-x-7 gap-y-3">
 				<Button href="/sentinel/">See how Sentinel answers</Button>
+				<a href="/sentinel/#probe" class="link inline-flex min-h-11 items-center text-small font-medium">Set up a Probe</a>
 				<a href="/research/" class="link inline-flex min-h-11 items-center text-small font-medium">Our research</a>
 			</div>
 		</div>
@@ -103,6 +106,37 @@ const work = [
 				))
 			}
 		</ul>
+	</Section>
+
+	<Section label="Set up a Probe">
+		<div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
+			<div class="lg:col-span-4">
+				<p class="statement">Add a Probe to a service in your own language.</p>
+				<p class="mt-5 text-small text-slate">
+					Seven open-source SDKs, version {probe.version}, under MPL-2.0. They install from public source mirrors today.
+				</p>
+			</div>
+			<div class="lg:col-span-7 lg:col-start-6">
+				<ul class="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
+					{
+						probeSdks.map((sdk) => (
+							<li class="bg-paper">
+								<a href={`/sentinel/#probe`} class="group flex min-h-11 flex-col items-start gap-3 p-4 text-ink">
+									<SdkIcon slug={sdk.slug} class="size-10" />
+									<span class="text-small font-medium">{sdk.name}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+				<div class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+					<Button href="/sentinel/#probe">Install commands</Button>
+					<a href={probe.docsOverview} class="link inline-flex min-h-11 items-center text-small font-medium" target="_blank" rel="noopener noreferrer">
+						Probe SDK docs ↗<span class="sr-only"> (opens in a new tab)</span>
+					</a>
+				</div>
+			</div>
+		</div>
 	</Section>
 
 	<ContactSection />
