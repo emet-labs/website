@@ -1,10 +1,11 @@
 ---
 /**
- * "Set up a Probe": one card per Probe SDK, each with the real way to get it,
- * a copy button, and a link to its setup guide. Facts live in src/config/site.ts.
- * No SDK is on a public registry yet, and every card says so.
+ * "Set up a Probe": one card per Probe SDK, each with the commands that install it
+ * from the Cloudsmith packages through pkg.emetlabs.ai, a copy button, and links to
+ * the package, the source mirror (with its release) and the setup guide. Facts live
+ * in src/config/site.ts.
  */
-import { probe, probeSdks } from '../config/site';
+import { hexKeyFingerprint, probe, probeSdks } from '../config/site';
 import CopyChip from './CopyChip.astro';
 import SdkIcon from './SdkIcon.astro';
 ---
@@ -24,16 +25,21 @@ import SdkIcon from './SdkIcon.astro';
 				<p class="mt-1 text-small text-dusk">
 					Package <code class="text-ink">{sdk.pkg}</code>, version {probe.version}.
 				</p>
-				<CopyChip value={sdk.install} label={sdk.installLabel} prompt={sdk.slug !== 'elixir'} class="mt-4" />
+				<CopyChip value={sdk.install} label={sdk.installLabel} prompt={sdk.shell} class="mt-4" />
 				{sdk.note && <p class="mt-3 text-small text-slate">{sdk.note}</p>}
+				{sdk.slug === 'elixir' && (
+					<p class="mt-2 text-small text-dusk">
+						Fingerprint (SHA-256): <code class="text-ink [overflow-wrap:anywhere]">{hexKeyFingerprint}</code>
+					</p>
+				)}
 				<div class="mt-auto flex flex-wrap gap-x-6 pt-4">
 					<a
-						href={`${probe.docsOverview}/${sdk.slug}`}
+						href={sdk.packageUrl}
 						class="link inline-flex min-h-11 items-center text-small font-medium text-ink"
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						Setup guide ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
+						Package ↗<span class="sr-only"> on Cloudsmith for {sdk.name} (opens in a new tab)</span>
 					</a>
 					<a
 						href={sdk.repo}
@@ -41,7 +47,23 @@ import SdkIcon from './SdkIcon.astro';
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						Source ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
+						Source ↗<span class="sr-only"> mirror for {sdk.name} (opens in a new tab)</span>
+					</a>
+					<a
+						href={sdk.release}
+						class="link inline-flex min-h-11 items-center text-small font-medium text-dusk hover:text-ink"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						v{probe.version} ↗<span class="sr-only"> release of {sdk.name} (opens in a new tab)</span>
+					</a>
+					<a
+						href={`${probe.docsOverview}/${sdk.slug}`}
+						class="link inline-flex min-h-11 items-center text-small font-medium text-dusk hover:text-ink"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Setup guide ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
 					</a>
 				</div>
 			</li>
