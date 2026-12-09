@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import ContactSection from '../../components/ContactSection.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('writing', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const format = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title="Writing" description="Research explainers and engineering notes from Emet Labs.">
+	<PageHeader title="Writing" eyebrow="Notes from the lab">
+		<p>Explainers on our research, and notes on how we build Sentinel.</p>
+	</PageHeader>
+
+	<div class="wrap pb-20 sm:pb-28">
+		<ul class="border-t border-line">
+			{
+				posts.map((post) => (
+					<li class="border-b border-line">
+						<a href={`/writing/${post.id}/`} class="group grid gap-3 py-8 md:grid-cols-12 md:gap-8">
+							<p class="meta text-dusk md:col-span-3">
+								<time datetime={post.data.date.toISOString().slice(0, 10)}>{format(post.data.date)}</time>
+								<span aria-hidden="true"> · </span>
+								{post.data.category}
+							</p>
+							<div class="md:col-span-8">
+								<h2 class="font-display text-headline text-ink underline decoration-transparent underline-offset-[0.25em] transition-colors group-hover:decoration-silver">
+									{post.data.title}
+								</h2>
+								<p class="mt-3 max-w-xl text-slate">{post.data.description}</p>
+							</div>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<ContactSection />
+</BaseLayout>

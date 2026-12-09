@@ -1,0 +1,14 @@
+---
+title: Faster, cheaper CI for Sentinel with Blacksmith
+description: Why we moved Sentinel's CI from GitHub's default runners to Blacksmith, and what better observability showed us about our own process.
+date: 2026-12-09
+category: Engineering
+---
+
+Sentinel is a massive project: at the time of writing, it contains nearly 190,000 lines of Rust and over 160,000 lines of code in other languages (TypeScript, Go, and Lean). In addition to the core monitoring engine, it includes Probe SDKs covering 6 different software stacks and an in-progress model of the codebase in Lean for targeted formal verification.
+
+Rapidly iterating on such a large codebase with AI coding agents requires stringent verification throughout the software development process. Perhaps the most essential component of this suite of verification checks for any software team is CI, which has been quintessential to modern software development for at least the past two decades. Like most teams, we started out on GitHub's default compute providers on GitHub Actions for our CI. However, Sentinel's massive size and breadth of checks, compared with the pace of development in its early stages, meant that CI times rose quickly. At the same time, we were running more jobs concurrently than ever, and that meant that we were quickly exhausting default usage limits.
+
+However, GitHub Actions runners scale super poorly with respect to cost. Simultaneously, they don't *really* provide a compelling benefit over other runner providers. [Blacksmith](https://www.blacksmith.sh/), in comparison, seemed to fit our needs much better: it is *much* cheaper, gives us platform (i.e., x86 vs. ARM) flexibility, and significantly enhanced insights into CI error rates, times, and other important metrics. The observability into CI provided by Blacksmith, in particular, allowed us to identify and address several issues with our engineering process that resulted in wasted time and resources. Switching to Blacksmith was also particularly easy: a single-line diff in the GitHub Actions configuration.
+
+As we continue to scale our development processes and Sentinel's development, we will continue to rely on Blacksmith as our CI provider. We look forward to scaling our usage of Blacksmith and integrating it into our "software factory" :)

@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('writing', ({ data }) => import.meta.env.DEV || !data.draft);
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, category } = post.data;
+const iso = date.toISOString().slice(0, 10);
+const human = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={title} description={description}>
+	<PageHeader title={title} eyebrow={category}>
+		<p class="text-small text-dusk"><time datetime={iso}>{human}</time></p>
+	</PageHeader>
+
+	<article class="wrap pb-20 sm:pb-28">
+		<div class="prose-emet">
+			<Content />
+		</div>
+		<p class="mt-16 border-t border-line pt-6 text-small">
+			<a href="/writing/" class="link text-ink">← All writing</a>
+		</p>
+	</article>
+</BaseLayout>
