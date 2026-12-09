@@ -2,7 +2,7 @@
 import Fonts from '../components/Fonts.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { site } from '../config/site';
+import { links, site } from '../config/site';
 import '../styles/global.css';
 
 interface Props {
@@ -67,6 +67,29 @@ const iconVersion = '2';
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="The Emet Labs logo: the words Emet Labs beside an owl." />
 		<meta name="twitter:card" content="summary_large_image" />
+
+		{
+			Astro.url.pathname === '/' && (
+				<script
+					type="application/ld+json"
+					set:html={JSON.stringify({
+						'@context': 'https://schema.org',
+						'@type': 'Organization',
+						name: site.name,
+						url: site.url,
+						logo: new URL('/icon-512.png', site.url).href,
+						description: site.description,
+						email: site.email,
+						sameAs: [links.github, links.linkedin],
+						founder: [
+							{ '@type': 'Person', name: 'Abhishek Pujara' },
+							{ '@type': 'Person', name: 'Arnab Ghosh', url: 'https://www.arnabg.me' },
+							{ '@type': 'Person', name: 'Smyan Sengupta', url: 'https://www.smyan.dev' },
+						],
+					})}
+				/>
+			)
+		}
 	</head>
 	<body class="min-h-svh bg-paper text-ink antialiased">
 		<a
