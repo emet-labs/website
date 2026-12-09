@@ -173,7 +173,7 @@ const status = [
 	{
 		label: 'Instrumentation SDKs',
 		state: 'Public packages',
-		body: `Open source under MPL-2.0, version ${probe.version}: TypeScript, Python, Go, JVM, .NET, Elixir and Rust. Installable from public Cloudsmith packages, with the source on public mirrors.`,
+		body: `Open source under MPL-2.0: TypeScript, Python, Go, JVM, .NET, Elixir and Rust. Installable from public Cloudsmith packages, with the source on public mirrors.`,
 		href: '#probe',
 		linkLabel: 'Set up a Probe',
 	},
@@ -246,9 +246,8 @@ const status = [
 					stays comparable.
 				</p>
 				<p>
-					<span class="font-medium text-ink">Where to get them.</span> The SDKs are open source under MPL-2.0, version{' '}
-					{probe.version}. Each one is a public package on Cloudsmith, served at {probe.proxy.replace('https://', '')}. You need no
-					account. The commands below install it, and each card links the package and its public source mirror. Sentinel
+					<span class="font-medium text-ink">Where to get them.</span> The SDKs are open source under MPL-2.0. Each one is a public package on Cloudsmith, served at {probe.proxy.replace('https://', '')}. You need no
+					account. The commands below install the newest release, and each page links the package and its public source mirror. Sentinel
 					itself is in private development, so these SDKs have no public server to send to yet.{' '}
 					<a href={probe.connectDocs} class="link font-medium text-ink" target="_blank" rel="noopener noreferrer">Connect a Probe to Sentinel ↗<span class="sr-only"> (opens in a new tab)</span></a>
 				</p>
