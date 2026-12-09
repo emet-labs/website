@@ -5,7 +5,7 @@ import ContactSection from '../components/ContactSection.astro';
 import CrossSystem from '../components/CrossSystem.astro';
 import RuleExample from '../components/RuleExample.astro';
 import Section from '../components/Section.astro';
-import { links } from '../config/site';
+import { links, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // The headline facts, readable in five seconds.
@@ -138,12 +138,41 @@ const callouts = [
 	},
 ];
 
+// How Sentinel is deployed and how a closed core earns trust.
+// Source: the founders' decisions on distribution and artefacts.
+const deployment = [
+	{
+		term: 'Where it runs',
+		body: 'Self-hosted, in your cloud or on your own hardware. Emet Labs runs no nodes for you and holds none of your data.',
+	},
+	{
+		term: 'Packaging',
+		body: 'One signed container image for amd64 and arm64, a reference Docker Compose stack, and a NixOS module. It needs one Postgres database and no other proprietary service.',
+	},
+	{
+		term: 'Network',
+		body: 'No telemetry and no outbound network calls by default, so an install can run air-gapped.',
+	},
+	{
+		term: 'Open and closed',
+		body: 'The instrumentation SDKs and the wire contract are open source. The verification core is under a commercial licence.',
+	},
+	{
+		term: 'Trusting a closed core',
+		body: 'We publish the semantics and an open conformance corpus, ship reproducible signed builds with an SBOM, and offer source review under NDA.',
+	},
+	{
+		term: 'No hidden gaps',
+		body: 'Missing evidence and inconclusive verdicts show in every build. A licence may sell the closing of a gap. It never hides one.',
+	},
+];
+
 // Where things stand. Each item says what exists today, or that it is in development.
 const status = [
 	{
 		label: 'Instrumentation SDKs',
 		state: 'Source published',
-		body: 'Open source under MPL-2.0: TypeScript, Python, Go, JVM, .NET and Elixir.',
+		body: 'Open source under MPL-2.0: TypeScript, Python, Go, JVM, .NET, Elixir and Rust.',
 		href: links.github,
 		linkLabel: 'GitHub',
 	},
@@ -184,6 +213,7 @@ const status = [
 		<div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
 			<Button href={links.email}>Talk to us</Button>
 			<a href="#example" class="link inline-flex min-h-11 items-center text-small font-medium">See an example</a>
+			<a href="#deploy" class="link inline-flex min-h-11 items-center text-small font-medium">Deployment</a>
 			<a href={`${links.docs}/sentinel`} class="link inline-flex min-h-11 items-center text-small font-medium" target="_blank" rel="noopener noreferrer">
 				Docs ↗<span class="sr-only"> (opens in a new tab)</span>
 			</a>
@@ -402,7 +432,7 @@ const status = [
 				<div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
 					<dt class="meta text-dusk sm:pt-1.5">SDKs</dt>
 					<dd class="text-body text-slate">
-						TypeScript, Python, Go, JVM, .NET and Elixir. Open source, under MPL-2.0.{' '}
+						TypeScript, Python, Go, JVM, .NET, Elixir and Rust. Open source, under MPL-2.0.{' '}
 						<a href={links.github} class="link text-ink" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="sr-only"> (opens in a new tab)</span></a>
 					</dd>
 				</div>
@@ -446,7 +476,33 @@ const status = [
 		</figure>
 	</Section>
 
-	<Section id="problems" index="07" label="Why this is hard, and where the research is">
+		<Section id="deploy" index="07" label="Deployment and trust">
+		<div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
+			<p class="statement lg:col-span-4">
+				Sentinel runs in your environment.{' '}
+				<span class="quiet">Nothing leaves it by default.</span>
+			</p>
+			<dl class="border-t border-line lg:col-span-7 lg:col-start-6">
+				{
+					deployment.map(({ term, body }) => (
+						<div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+							<dt class="meta text-dusk sm:pt-1.5">{term}</dt>
+							<dd class="text-body text-slate">{body}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</div>
+		<div class="mt-8 grid lg:grid-cols-12 lg:gap-8">
+			<p class="measure text-body text-slate lg:col-span-7 lg:col-start-6">
+				Sentinel is in private development, and this is how it is designed to be deployed. Need a managed
+				service, or a network with no outside access? Tell us what your environment requires:{' '}
+				<a href={links.email} class="link font-medium text-ink">{site.email}</a>.
+			</p>
+		</div>
+	</Section>
+
+	<Section id="problems" index="08" label="Why this is hard, and where the research is">
 		<div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
 			<p class="statement lg:col-span-4">
 				Checking behavior across systems is hard in five ways.{' '}
@@ -477,7 +533,7 @@ const status = [
 		</ol>
 	</Section>
 
-	<Section id="status" index="08" label="Where it stands">
+	<Section id="status" index="09" label="Where it stands">
 		<ul class="ticks grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
 			{
 				status.map(({ label, state, body, href, linkLabel }) => (
