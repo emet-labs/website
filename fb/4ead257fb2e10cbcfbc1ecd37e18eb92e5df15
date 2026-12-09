@@ -1,0 +1,26 @@
+src/pages/sentinel.astro
+  s_049c2ba20cde4c::t_21df28c8947f84 8,141-169,175,216,435,479-505,536
+src/layouts/BaseLayout.astro
+  s_049c2ba20cde4c::t_f23c7dae0852d8 70-92
+  s_049c2ba20cde4c::t_df33efb6553acb 5
+public/robots.txt
+  s_049c2ba20cde4c::t_21df28c8947f84 3-4
+src/pages/sitemap.xml.ts
+  s_049c2ba20cde4c::t_21df28c8947f84 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fb4ead257fb2e10cbcfbc1ecd37e18eb92e5df15",
+  "prompts": {},
+  "sessions": {
+    "s_049c2ba20cde4c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46b89d2e-35c6-410c-82e9-58804bbd9e57",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Arnab Ghosh <arnabcare21@gmail.com>"
+    }
+  }
+}
