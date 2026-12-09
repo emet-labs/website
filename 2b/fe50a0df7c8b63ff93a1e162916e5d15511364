@@ -1,0 +1,27 @@
+src/components/CopyChip.astro
+  s_6680fb286a0016::t_5c396bfc39f13c 33,35,40
+src/components/ProbeSetup.astro
+  s_6680fb286a0016::t_37e7065cf72d02 3-6,8,28,30-34,37,42,50-66
+src/config/site.ts
+  s_6680fb286a0016::t_543c9e47cc3158 58,63-64,67-69,78,82-84,88-90,92-93,96-98,100-102,111-112,115-119,126-137,144-151,159-160,162-168,176-177,179-184,192-194,196-202,209-221
+src/pages/index.astro
+  s_6680fb286a0016::t_996d269ecc00f3 116
+src/pages/sentinel.astro
+  s_6680fb286a0016::t_7bf436d32f1460 175-176,249-251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2bfe50a0df7c8b63ff93a1e162916e5d15511364",
+  "prompts": {},
+  "sessions": {
+    "s_6680fb286a0016": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d250284d-db19-4f50-8666-61be3577f87e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Arnab Ghosh <arnabcare21@gmail.com>"
+    }
+  }
+}
