@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
@@ -8,9 +9,9 @@ export default defineConfig({
 	redirects: {
 		// Retired placeholder; trace-grab replaced it.
 		'/trace-bounty': '/trace-grab',
-		// Placeholder with no posts; removed until there is something to publish.
-		'/blog': '/research/',
+		'/blog': '/writing/',
 	},
+	integrations: [mdx()],
 	vite: {
 		plugins: [tailwindcss()],
 	},

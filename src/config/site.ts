@@ -32,6 +32,7 @@ export interface NavItem {
 export const primaryNav: NavItem[] = [
 	{ href: '/sentinel/', label: 'Sentinel' },
 	{ href: '/research/', label: 'Research' },
+	{ href: '/writing/', label: 'Writing' },
 	{ href: '/trace-grab/', label: 'Share traces' },
 	{ href: '/about/', label: 'About' },
 	{ href: links.docs, label: 'Docs', external: true },
@@ -42,6 +43,7 @@ export const footerNav: NavItem[][] = [
 	[
 		{ href: '/sentinel/', label: 'Sentinel' },
 		{ href: '/research/', label: 'Research' },
+		{ href: '/writing/', label: 'Writing' },
 		{ href: '/trace-grab/', label: 'Share traces' },
 		{ href: '/about/', label: 'About' },
 		{ href: '/careers/', label: 'Careers' },
