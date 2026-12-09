@@ -1,6 +1,7 @@
 ---
 /**
- * A monospace chip with a copy button.
+ * A monospace chip with a copy button. Long lines never wrap: the code block
+ * scrolls sideways, and takes keyboard focus so that keys can scroll it.
  *
  * Progressive enhancement: the text is plain, selectable markup and is fully
  * readable without JavaScript. The button is `hidden` until the client script
@@ -30,10 +31,11 @@ const html = value
 	.join('\n');
 ---
 
-<div class:list={['chip flex flex-col gap-2 rounded-sm bg-mist p-2', className]} data-copy-chip>
+<div class:list={['chip flex flex-col gap-2 rounded-sm bg-mist p-2 sm:flex-row sm:items-start', className]} data-copy-chip>
 	<pre
-		class="min-w-0 px-2 py-1.5 text-code whitespace-pre-wrap text-ink [overflow-wrap:anywhere] sm:text-small"
+		class="min-w-0 flex-1 overflow-x-auto px-2 py-1.5 text-code whitespace-pre text-ink sm:text-small"
 		role="group"
+		tabindex="0"
 		aria-label={label}><code set:html={html} /></pre>
 	<button
 		type="button"

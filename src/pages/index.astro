@@ -2,7 +2,7 @@
 import Button from '../components/Button.astro';
 import ContactSection from '../components/ContactSection.astro';
 import Section from '../components/Section.astro';
-import SdkIcon from '../components/SdkIcon.astro';
+import SdkLogo from '../components/SdkLogo.astro';
 import StoryTrace from '../components/StoryTrace.astro';
 import TraceField from '../components/TraceField.astro';
 import { probe, probeSdks } from '../config/site';
@@ -113,7 +113,7 @@ const work = [
 			<div class="lg:col-span-4">
 				<p class="statement">Add a Probe to a service in your own language.</p>
 				<p class="mt-5 text-small text-slate">
-					Seven open-source SDKs, version {probe.version}, under MPL-2.0. Each is a public package, with its source on a public mirror.
+					Seven open-source SDKs, under MPL-2.0. Each is a public package, with its source on a public mirror. Pick your language for the commands.
 				</p>
 			</div>
 			<div class="lg:col-span-7 lg:col-start-6">
@@ -121,8 +121,12 @@ const work = [
 					{
 						probeSdks.map((sdk) => (
 							<li class="bg-paper">
-								<a href={`/sentinel/#probe`} class="group flex min-h-11 flex-col items-start gap-3 p-4 text-ink">
-									<SdkIcon slug={sdk.slug} class="size-10" />
+								<a
+									href={`/sentinel/#probe-${sdk.slug}`}
+									style={`--brand:${sdk.brand}`}
+									class="group flex min-h-11 flex-col items-start gap-3 p-4 text-ink transition-colors duration-200 hover:bg-card"
+								>
+									<SdkLogo slug={sdk.slug} class="size-9 text-silver transition-colors duration-200 group-hover:text-(--brand)" />
 									<span class="text-small font-medium">{sdk.name}</span>
 								</a>
 							</li>

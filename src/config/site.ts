@@ -55,169 +55,281 @@ export const footerNav: NavItem[][] = [
 	],
 ];
 
-/** Probe SDK onboarding: the docs overview, the packages on Cloudsmith, and the public source mirrors (MPL-2.0). */
+/**
+ * Probe SDK onboarding: the docs overview, the packages on Cloudsmith, and the public source mirrors (MPL-2.0).
+ * Every install command installs the newest release, so no version is written on this site.
+ */
 export const probe = {
 	docsOverview: `${links.docs}/sentinel/sdk`,
 	connectDocs: `${links.docs}/sentinel/connect-a-probe`,
 	mirrors: 'https://github.com/orgs/emet-labs/repositories?q=sentinel-probe',
 	proxy: 'https://pkg.emetlabs.ai',
-	version: '0.2.1',
 } as const;
 
 /** SHA-256 of the DER form of the Hex repository public key, published here so a reader can check the key out of band. */
 export const hexKeyFingerprint = '996b507d15e90489eeaf23a268e0acdd73f9e3512cfeb07e0aeff120ca457b23';
 
+/** One step of an SDK's setup: a short instruction and, usually, the commands for it. */
+export interface ProbeStep {
+	title: string;
+	/** What to do, in a sentence or two. */
+	body: string;
+	/** The text to copy, verbatim. Absent for a step that only points at the guide. */
+	code?: string;
+	/** Names the code block for the copy button and for assistive technology. */
+	codeLabel?: string;
+	/** True when every line of `code` is a shell command (a "$ " prompt is shown). */
+	shell?: boolean;
+	/** One further fact the reader needs, shown under the code. */
+	note?: string;
+	/** True for the step that shows the Hex key fingerprint. */
+	fingerprint?: boolean;
+}
+
+export type ProbeSdkSlug = 'typescript' | 'go' | 'python' | 'jvm' | 'dotnet' | 'elixir' | 'rust';
+
 export interface ProbeSdk {
-	/** Slug: the icon file name and the docs page. */
-	slug: 'typescript' | 'go' | 'python' | 'jvm' | 'dotnet' | 'elixir' | 'rust';
+	/** Slug: the logo file name, the tab id and the docs page. */
+	slug: ProbeSdkSlug;
 	name: string;
 	/** The package coordinate from the SDK's own manifest. */
 	pkg: string;
 	/** The runtime the SDK needs, from the docs. */
 	runtime: string;
-	/** The commands that install the package from Cloudsmith through pkg.emetlabs.ai. */
-	install: string;
-	/** What the install block is, for the copy button's name. */
-	installLabel: string;
-	/** True when every line of `install` is a shell command (a "$ " prompt is shown). */
-	shell: boolean;
-	/** Plain statement of where the package comes from. */
-	registry: string;
-	/** One further fact the reader needs to make the install work. */
-	note?: string;
+	/** Brand colour (simple-icons) for the selected logo. */
+	brand: string;
+	steps: ProbeStep[];
 	/** The Cloudsmith repository page of the package. */
 	packageUrl: string;
 	/** The public source mirror. */
 	repo: string;
-	/** The v0.2.1 release of the mirror. */
-	release: string;
 }
 
 const cloudsmith = (repo: string) => `https://app.cloudsmith.com/distribution/emetlabs/r/probe-sdk-${repo}`;
 const mirror = (lang: string) => `https://github.com/emet-labs/sentinel-probe-${lang}`;
 
+const firstEvent = (name: string): ProbeStep => ({
+	title: 'Send your first Event',
+	body: `The ${name} setup guide has a complete program that starts a Probe, sends one Event and shuts the Probe down.`,
+});
+
 /**
  * Sources: the Sentinel repository (deploy/pkg-proxy/README.md and docs/release/sdk-packages.md,
- * "Consumer commands") and docs.emetlabs.ai/sentinel/sdk, version 0.2.1. Each command is the form
- * proven by the anonymous clean-consumer install through pkg.emetlabs.ai.
+ * "Consumer commands") and docs.emetlabs.ai/sentinel/sdk. Each command is a form proven through
+ * pkg.emetlabs.ai, and each one installs the newest release.
  */
 export const probeSdks: ProbeSdk[] = [
 	{
 		slug: 'typescript',
 		name: 'TypeScript',
-		pkg: '@sentinel/probe-sdk',
+		pkg: '@emetlabs/probe-sdk',
 		runtime: 'Node.js 24.12 or later',
-		install: [
-			"echo '@sentinel:registry=https://pkg.emetlabs.ai/npm/' >> .npmrc",
-			'npm install @sentinel/probe-sdk@0.2.1',
-		].join('\n'),
-		installLabel: 'TypeScript install commands',
-		shell: true,
-		registry: 'An npm package from the Emet Labs registry, scoped to @sentinel. No account needed.',
+		brand: '#3178C6',
+		steps: [
+			{
+				title: 'Point the scope at the registry',
+				body: 'Add the Emet Labs registry for the @emetlabs scope to the .npmrc of your project. No account is needed.',
+				code: "echo '@emetlabs:registry=https://pkg.emetlabs.ai/npm/' >> .npmrc",
+				codeLabel: 'TypeScript registry command',
+				shell: true,
+			},
+			{
+				title: 'Install the package',
+				body: 'npm installs the newest release.',
+				code: 'npm install @emetlabs/probe-sdk',
+				codeLabel: 'TypeScript install command',
+				shell: true,
+			},
+			{
+				title: 'Send your first Event',
+				body: 'Start a Probe, send one Event and shut the Probe down. Replace the address with the one of your Sentinel, and the handle with a source handle from your source registry.',
+				code: [
+					'import { createSentinelProbe } from "@emetlabs/probe-sdk";',
+					'',
+					'const probe = await createSentinelProbe({',
+					'  sentinelBaseUrl: "http://127.0.0.1:8080",',
+					'  sourceHandle: "shop-payment",',
+					'  schemaVersion: "shop-v1",',
+					'  receiver: true,',
+					'});',
+					'',
+					'const requested = probe.startEvent("payment.charge.requested");',
+					'requested.span.end();',
+					'',
+					'await probe.shutdown();',
+				].join('\n'),
+				codeLabel: 'TypeScript first Event program',
+			},
+		],
 		packageUrl: cloudsmith('typescript'),
 		repo: mirror('ts'),
-		release: `${mirror('ts')}/releases/tag/v0.2.1`,
 	},
 	{
 		slug: 'go',
 		name: 'Go',
 		pkg: 'github.com/emet-labs/sentinel-probe-go',
 		runtime: 'Go 1.25 or later',
-		install: [
-			'export GOPROXY=https://pkg.emetlabs.ai/go/,https://proxy.golang.org',
-			'export GONOSUMDB=github.com/emet-labs/sentinel-probe-go',
-			'go get github.com/emet-labs/sentinel-probe-go@v0.2.1',
-		].join('\n'),
-		installLabel: 'Go install commands',
-		shell: true,
-		registry: 'A Go module from the Emet Labs proxy. No account needed.',
-		note: 'The SDK module is not in the public checksum database, so GONOSUMDB skips that one check. You can also run go get against the mirror directly.',
+		brand: '#00ADD8',
+		steps: [
+			{
+				title: 'Use the Emet Labs proxy',
+				body: 'Set GOPROXY to the Emet Labs proxy, then to the public Go proxy for the dependencies.',
+				code: [
+					'export GOPROXY=https://pkg.emetlabs.ai/go/,https://proxy.golang.org',
+					'export GONOSUMDB=github.com/emet-labs/sentinel-probe-go',
+				].join('\n'),
+				codeLabel: 'Go proxy settings',
+				shell: true,
+				note: 'The SDK module is not in the public checksum database, so GONOSUMDB skips that one check.',
+			},
+			{
+				title: 'Get the module',
+				body: 'The @latest suffix selects the newest release.',
+				code: 'go get github.com/emet-labs/sentinel-probe-go@latest',
+				codeLabel: 'Go install command',
+				shell: true,
+			},
+			firstEvent('Go'),
+		],
 		packageUrl: cloudsmith('go'),
 		repo: mirror('go'),
-		release: `${mirror('go')}/releases/tag/v0.2.1`,
 	},
 	{
 		slug: 'python',
 		name: 'Python',
 		pkg: 'sentinel-probe-sdk',
 		runtime: 'Python 3.9 or later',
-		install: 'pip install --no-deps --index-url https://pkg.emetlabs.ai/python/simple/ "sentinel-probe-sdk==0.2.1"',
-		installLabel: 'Python install command',
-		shell: true,
-		registry: 'A Python package from the Emet Labs index. No account needed.',
-		note: 'The index replaces PyPI for this command, so the SDK installs alone. Install its dependencies from PyPI next; the setup guide has the command.',
+		brand: '#3776AB',
+		steps: [
+			{
+				title: 'Install the SDK',
+				body: 'The Emet Labs index replaces PyPI for this one command, so the SDK installs alone. pip takes the newest release.',
+				code: 'pip install --no-deps --index-url https://pkg.emetlabs.ai/python/simple/ sentinel-probe-sdk',
+				codeLabel: 'Python install command',
+				shell: true,
+			},
+			{
+				title: 'Install its dependencies from PyPI',
+				body: 'List the requirements of the SDK, then install them from the public index.',
+				code: [
+					`python -c "from importlib.metadata import requires; print('\\n'.join(r for r in requires('sentinel-probe-sdk') if 'extra ==' not in r))" > requirements.txt`,
+					'pip install -r requirements.txt',
+				].join('\n'),
+				codeLabel: 'Python dependency commands',
+				shell: true,
+			},
+			firstEvent('Python'),
+		],
 		packageUrl: cloudsmith('python'),
 		repo: mirror('python'),
-		release: `${mirror('python')}/releases/tag/v0.2.1`,
 	},
 	{
 		slug: 'jvm',
 		name: 'JVM (Kotlin)',
-		pkg: 'dev.emet.sentinel:sentinel-probe-sdk-jvm',
+		pkg: 'ai.emetlabs.sentinel:sentinel-probe-sdk-jvm',
 		runtime: 'JDK 21 or later',
-		install: [
-			'maven { url = uri("https://pkg.emetlabs.ai/maven/") }',
-			'implementation("dev.emet.sentinel:sentinel-probe-sdk-jvm:0.2.1")',
-		].join('\n'),
-		installLabel: 'JVM Gradle configuration',
-		shell: false,
-		registry: 'A Maven artifact from the Emet Labs repository. No account needed.',
-		note: 'Add the maven line to repositories, next to mavenCentral(). Add the implementation line to dependencies.',
+		brand: '#7F52FF',
+		steps: [
+			{
+				title: 'Add the repository',
+				body: 'In your Gradle build, add the Emet Labs repository to repositories, next to mavenCentral().',
+				code: 'maven { url = uri("https://pkg.emetlabs.ai/maven/") }',
+				codeLabel: 'JVM Gradle repository',
+			},
+			{
+				title: 'Add the dependency',
+				body: 'Add the line to dependencies. Gradle resolves latest.release to the newest release.',
+				code: 'implementation("ai.emetlabs.sentinel:sentinel-probe-sdk-jvm:latest.release")',
+				codeLabel: 'JVM Gradle dependency',
+			},
+			firstEvent('JVM'),
+		],
 		packageUrl: cloudsmith('jvm'),
 		repo: mirror('jvm'),
-		release: `${mirror('jvm')}/releases/tag/v0.2.1`,
 	},
 	{
 		slug: 'dotnet',
 		name: '.NET',
 		pkg: 'Sentinel.Probe.Sdk',
 		runtime: '.NET 10',
-		install: [
-			'dotnet nuget add source https://pkg.emetlabs.ai/nuget/v3/index.json --name emetlabs',
-			'dotnet add package Sentinel.Probe.Sdk --version 0.2.1',
-		].join('\n'),
-		installLabel: '.NET install commands',
-		shell: true,
-		registry: 'A NuGet package from the Emet Labs source. No account needed.',
+		brand: '#512BD4',
+		steps: [
+			{
+				title: 'Add the NuGet source',
+				body: 'Add the Emet Labs source to your NuGet configuration.',
+				code: 'dotnet nuget add source https://pkg.emetlabs.ai/nuget/v3/index.json --name emetlabs',
+				codeLabel: '.NET source command',
+				shell: true,
+			},
+			{
+				title: 'Add the package',
+				body: 'Without a version, dotnet adds the newest release.',
+				code: 'dotnet add package Sentinel.Probe.Sdk',
+				codeLabel: '.NET install command',
+				shell: true,
+			},
+			firstEvent('.NET'),
+		],
 		packageUrl: cloudsmith('dotnet'),
 		repo: mirror('dotnet'),
-		release: `${mirror('dotnet')}/releases/tag/v0.2.1`,
 	},
 	{
 		slug: 'elixir',
 		name: 'Elixir',
 		pkg: ':sentinel_probe_sdk',
 		runtime: 'Elixir 1.16 or later, Erlang/OTP 28',
-		install: [
-			'curl -fsS https://pkg.emetlabs.ai/hex/public_key -o public_key.pem',
-			'openssl pkey -pubin -in public_key.pem -outform DER | openssl dgst -sha256',
-			'mix hex.repo add probe-sdk-elixir https://pkg.emetlabs.ai/hex --public-key public_key.pem',
-		].join('\n'),
-		installLabel: 'Elixir Hex repository commands',
-		shell: true,
-		registry: 'A Hex package from the Emet Labs repository. No account needed.',
-		note: 'Before you run the last command, check that the SHA-256 digest equals the fingerprint below. The proxy delivers the key, so the check must use this page. Then add {:sentinel_probe_sdk, "== 0.2.1", repo: "probe-sdk-elixir"} to deps in mix.exs. The repository name must be exactly probe-sdk-elixir.',
+		brand: '#8847B9',
+		steps: [
+			{
+				title: 'Fetch the key and check it',
+				body: 'Hex checks signed registry data against the public key of the repository. Fetch the key, then compare its SHA-256 digest with the fingerprint below.',
+				code: [
+					'curl -fsS https://pkg.emetlabs.ai/hex/public_key -o public_key.pem',
+					'openssl pkey -pubin -in public_key.pem -outform DER | openssl dgst -sha256',
+				].join('\n'),
+				codeLabel: 'Elixir key commands',
+				shell: true,
+				fingerprint: true,
+				note: 'The proxy delivers the key, so compare the digest with this page, not with a value from the same server. If it differs, stop.',
+			},
+			{
+				title: 'Add the repository and the dependency',
+				body: 'The repository name must be exactly probe-sdk-elixir. Then add the dependency to deps in mix.exs. The requirement accepts the newest release.',
+				code: [
+					'mix hex.repo add probe-sdk-elixir https://pkg.emetlabs.ai/hex --public-key public_key.pem',
+					'',
+					'{:sentinel_probe_sdk, ">= 0.2.0", repo: "probe-sdk-elixir"}',
+				].join('\n'),
+				codeLabel: 'Elixir repository command and dependency',
+			},
+			firstEvent('Elixir'),
+		],
 		packageUrl: cloudsmith('elixir'),
 		repo: mirror('elixir'),
-		release: `${mirror('elixir')}/releases/tag/v0.2.1`,
 	},
 	{
 		slug: 'rust',
 		name: 'Rust',
 		pkg: 'sentinel-probe-sdk',
 		runtime: 'Rust 1.96 or later',
-		install: [
-			'[registries.emetlabs-probe-sdk-rust]',
-			'index = "sparse+https://pkg.emetlabs.ai/cargo/"',
-			'',
-			'sentinel-probe-sdk = { version = "=0.2.1", registry = "emetlabs-probe-sdk-rust" }',
-		].join('\n'),
-		installLabel: 'Rust Cargo configuration',
-		shell: false,
-		registry: 'A crate from the Emet Labs registry. No account needed.',
-		note: 'Put the first two lines in .cargo/config.toml. Put the last line under [dependencies] in Cargo.toml.',
+		brand: '#000000',
+		steps: [
+			{
+				title: 'Register the registry',
+				body: 'Add the Emet Labs registry to .cargo/config.toml.',
+				code: ['[registries.emetlabs-probe-sdk-rust]', 'index = "sparse+https://pkg.emetlabs.ai/cargo/"'].join('\n'),
+				codeLabel: 'Rust Cargo configuration',
+			},
+			{
+				title: 'Add the crate',
+				body: 'cargo add takes the newest release.',
+				code: 'cargo add sentinel-probe-sdk --registry emetlabs-probe-sdk-rust',
+				codeLabel: 'Rust install command',
+				shell: true,
+			},
+			firstEvent('Rust'),
+		],
 		packageUrl: cloudsmith('rust'),
 		repo: mirror('rust'),
-		release: `${mirror('rust')}/releases/tag/v0.2.1`,
 	},
 ];

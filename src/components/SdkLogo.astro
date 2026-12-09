@@ -1,0 +1,32 @@
+---
+/**
+ * The brand logo of a Probe SDK's stack. The SVG files in src/assets/sdk-logos/ are
+ * the simple-icons set (CC0), committed here so the site never loads them from
+ * another host. They are inlined so that `currentColor` follows the surrounding
+ * text colour: a calm monochrome by default, the brand colour when selected. The
+ * logo is decorative: the stack's name is always written next to it.
+ */
+import dotnet from '../assets/sdk-logos/dotnet.svg?raw';
+import elixir from '../assets/sdk-logos/elixir.svg?raw';
+import go from '../assets/sdk-logos/go.svg?raw';
+import kotlin from '../assets/sdk-logos/kotlin.svg?raw';
+import python from '../assets/sdk-logos/python.svg?raw';
+import rust from '../assets/sdk-logos/rust.svg?raw';
+import typescript from '../assets/sdk-logos/typescript.svg?raw';
+
+interface Props {
+	/** The SDK slug. The JVM SDK is Kotlin, so its logo is the Kotlin one. */
+	slug: 'typescript' | 'go' | 'python' | 'jvm' | 'dotnet' | 'elixir' | 'rust';
+	class?: string;
+}
+
+const { slug, class: className } = Astro.props;
+const logos = { typescript, go, python, jvm: kotlin, dotnet, elixir, rust };
+// Hide the inner <title> and role from assistive technology, and let the path take the text colour.
+const svg = logos[slug]
+	.replace(/<title>[^<]*<\/title>/, '')
+	.replace(/ role="img"/, '')
+	.replace('<svg ', '<svg fill="currentColor" ');
+---
+
+<span aria-hidden="true" class:list={['inline-block shrink-0 [&>svg]:block [&>svg]:size-full', className]} set:html={svg} />

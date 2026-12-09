@@ -1,83 +1,277 @@
 ---
 /**
- * "Set up a Probe": one card per Probe SDK, each with the commands that install it
- * from the Cloudsmith packages through pkg.emetlabs.ai, a copy button, and links to
- * the package, the source mirror (with its release) and the setup guide. Facts live
- * in src/config/site.ts.
+ * "Set up a Probe": a row of SDK logos (a tab list) and, below it, the setup of the
+ * chosen SDK as a stepper at the full width of the page: configure the registry,
+ * install, then send a first Event. Every command installs the newest release.
+ * Facts live in src/config/site.ts.
+ *
+ * Progressive enhancement: without JavaScript every SDK shows all its steps, one
+ * after the other, and the tab list and the step controls stay hidden. The script
+ * (below) hides all but the chosen SDK and step, and adds the arrow keys.
  */
 import { hexKeyFingerprint, probe, probeSdks } from '../config/site';
 import CopyChip from './CopyChip.astro';
-import SdkIcon from './SdkIcon.astro';
+import SdkLogo from './SdkLogo.astro';
+
+const linkClass = 'link inline-flex min-h-11 items-center text-small font-medium';
+const stepButton =
+	'flex min-h-11 flex-1 items-center justify-center rounded-sm border border-line-strong bg-card px-4 text-label font-medium text-ink transition-colors duration-200 hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:text-silver disabled:hover:border-line sm:flex-none';
 ---
 
-<ul class="ticks grid gap-px bg-line sm:grid-cols-2" aria-label="Probe SDKs">
-	{
-		probeSdks.map((sdk) => (
-			<li class="flex min-w-0 flex-col bg-paper p-5 sm:p-6">
-				<div class="flex items-center gap-4">
-					<SdkIcon slug={sdk.slug} class="size-12 text-ink" />
-					<div class="min-w-0">
-						<h3 class="font-display text-subhead text-ink">{sdk.name}</h3>
-						<p class="meta text-dusk">{sdk.runtime}</p>
+<div data-probe-setup>
+	<div
+		role="tablist"
+		aria-label="Language of your service"
+		class="ticks grid grid-cols-4 gap-px border border-line bg-line sm:grid-cols-7"
+		data-tablist
+		hidden
+	>
+		{
+			probeSdks.map((sdk, i) => (
+				<button
+					type="button"
+					role="tab"
+					id={`probe-tab-${sdk.slug}`}
+					aria-controls={`probe-panel-${sdk.slug}`}
+					aria-selected={i === 0 ? 'true' : 'false'}
+					tabindex={i === 0 ? 0 : -1}
+					data-slug={sdk.slug}
+					style={`--brand:${sdk.brand}`}
+					class:list={[
+						'group relative flex min-h-11 min-w-0 flex-col items-center gap-2 bg-paper px-1 pt-4 pb-3.5 text-dusk transition-colors duration-200',
+						'hover:bg-card hover:text-ink aria-selected:bg-card aria-selected:text-ink',
+						'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--brand) after:opacity-0 after:transition-opacity after:duration-200 aria-selected:after:opacity-100',
+						'focus-visible:z-10',
+						// Seven tabs in four columns: the last one fills the row.
+						i === probeSdks.length - 1 && 'col-span-2 sm:col-span-1',
+					]}
+				>
+					<SdkLogo
+						slug={sdk.slug}
+						class="size-8 text-silver transition-colors duration-200 group-hover:text-slate group-aria-selected:text-(--brand) sm:size-9"
+					/>
+					<span class="text-label font-medium whitespace-nowrap">{sdk.name.replace(' (Kotlin)', '')}</span>
+				</button>
+			))
+		}
+	</div>
+
+	<div class="flex flex-col gap-6">
+		{
+			probeSdks.map((sdk) => (
+				<div
+					role="tabpanel"
+					id={`probe-panel-${sdk.slug}`}
+					aria-labelledby={`probe-tab-${sdk.slug}`}
+					tabindex="0"
+					data-panel
+					data-slug={sdk.slug}
+					class="min-w-0 border border-line bg-card"
+				>
+					<div class="flex flex-col gap-4 border-b border-line p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+						<div class="min-w-0">
+							<h3 class="font-display text-subhead text-ink">{sdk.name}</h3>
+							<p class="mt-1 text-small text-dusk">
+								Package <code class="text-ink [overflow-wrap:anywhere]">{sdk.pkg}</code>. Needs {sdk.runtime}.
+							</p>
+						</div>
+						<div class="hidden w-full items-center gap-3 sm:w-auto" data-controls>
+							<span class="sr-only" data-count aria-live="polite" />
+							<button type="button" class={stepButton} data-prev>
+								<span aria-hidden="true" class="mr-2">←</span>Previous
+							</button>
+							<button type="button" class={stepButton} data-next>
+								Next<span aria-hidden="true" class="ml-2">→</span>
+							</button>
+						</div>
+					</div>
+
+					<ol class="hidden grid-cols-3 border-b border-line" data-steps-nav>
+						{sdk.steps.map((step, n) => (
+							<li class="min-w-0">
+								<button
+									type="button"
+									data-goto={n}
+									class="group relative flex min-h-14 w-full items-center gap-3 px-3 py-3 text-left text-dusk transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-ink after:opacity-0 hover:text-ink aria-[current=step]:text-ink aria-[current=step]:after:opacity-100 sm:px-7"
+								>
+									<span class="meta flex size-6 shrink-0 items-center justify-center rounded-full border border-line-strong group-aria-[current=step]:border-ink group-aria-[current=step]:bg-ink group-aria-[current=step]:text-white">
+										{n + 1}
+									</span>
+									<span class="hidden min-w-0 truncate text-label font-medium sm:block">{step.title}</span>
+									<span class="sr-only sm:hidden">{step.title}</span>
+								</button>
+							</li>
+						))}
+					</ol>
+
+					<div class="divide-y divide-line">
+						{sdk.steps.map((step, n) => (
+							<section
+								data-step={n}
+								class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:p-7 lg:grid-cols-12 lg:gap-10"
+								aria-label={`Step ${n + 1} of ${sdk.steps.length}: ${step.title}`}
+							>
+								<div class="lg:col-span-4">
+									<p class="meta text-dusk">Step {n + 1} of {sdk.steps.length}</p>
+									<h4 class="mt-2 font-display text-subhead text-ink">{step.title}</h4>
+									<p class="mt-3 text-small text-slate">{step.body}</p>
+								</div>
+								<div class="min-w-0 lg:col-span-8">
+									{step.code ? (
+										<CopyChip value={step.code} label={step.codeLabel ?? 'commands'} prompt={step.shell} />
+									) : (
+										<a
+											href={`${probe.docsOverview}/${sdk.slug}`}
+											class="link inline-flex min-h-11 items-center text-small font-medium text-ink"
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											Open the {sdk.name} setup guide ↗<span class="sr-only"> (opens in a new tab)</span>
+										</a>
+									)}
+									{step.fingerprint && (
+										<p class="mt-3 text-small text-dusk">
+											Fingerprint (SHA-256): <code class="text-ink [overflow-wrap:anywhere]">{hexKeyFingerprint}</code>
+										</p>
+									)}
+									{step.note && <p class="mt-3 text-small text-slate">{step.note}</p>}
+								</div>
+							</section>
+						))}
+					</div>
+
+					<div class="flex flex-wrap gap-x-7 border-t border-line px-5 py-1 sm:px-7">
+						<a href={sdk.packageUrl} class={`${linkClass} text-ink`} target="_blank" rel="noopener noreferrer">
+							Package ↗<span class="sr-only"> on Cloudsmith for {sdk.name} (opens in a new tab)</span>
+						</a>
+						<a href={sdk.repo} class={`${linkClass} text-dusk hover:text-ink`} target="_blank" rel="noopener noreferrer">
+							Source ↗<span class="sr-only"> mirror for {sdk.name} (opens in a new tab)</span>
+						</a>
+						<a href={`${sdk.repo}/releases/latest`} class={`${linkClass} text-dusk hover:text-ink`} target="_blank" rel="noopener noreferrer">
+							Latest release ↗<span class="sr-only"> of {sdk.name} (opens in a new tab)</span>
+						</a>
+						<a href={`${probe.docsOverview}/${sdk.slug}`} class={`${linkClass} text-dusk hover:text-ink`} target="_blank" rel="noopener noreferrer">
+							Setup guide ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
+						</a>
 					</div>
 				</div>
-				<p class="mt-5 text-small text-slate">{sdk.registry}</p>
-				<p class="mt-1 text-small text-dusk">
-					Package <code class="text-ink">{sdk.pkg}</code>, version {probe.version}.
-				</p>
-				<CopyChip value={sdk.install} label={sdk.installLabel} prompt={sdk.shell} class="mt-4" />
-				{sdk.note && <p class="mt-3 text-small text-slate">{sdk.note}</p>}
-				{sdk.slug === 'elixir' && (
-					<p class="mt-2 text-small text-dusk">
-						Fingerprint (SHA-256): <code class="text-ink [overflow-wrap:anywhere]">{hexKeyFingerprint}</code>
-					</p>
-				)}
-				<div class="mt-auto flex flex-wrap gap-x-6 pt-4">
-					<a
-						href={sdk.packageUrl}
-						class="link inline-flex min-h-11 items-center text-small font-medium text-ink"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Package ↗<span class="sr-only"> on Cloudsmith for {sdk.name} (opens in a new tab)</span>
-					</a>
-					<a
-						href={sdk.repo}
-						class="link inline-flex min-h-11 items-center text-small font-medium text-dusk hover:text-ink"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Source ↗<span class="sr-only"> mirror for {sdk.name} (opens in a new tab)</span>
-					</a>
-					<a
-						href={sdk.release}
-						class="link inline-flex min-h-11 items-center text-small font-medium text-dusk hover:text-ink"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						v{probe.version} ↗<span class="sr-only"> release of {sdk.name} (opens in a new tab)</span>
-					</a>
-					<a
-						href={`${probe.docsOverview}/${sdk.slug}`}
-						class="link inline-flex min-h-11 items-center text-small font-medium text-dusk hover:text-ink"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Setup guide ↗<span class="sr-only"> for {sdk.name} (opens in a new tab)</span>
-					</a>
-				</div>
-			</li>
-		))
-	}
-</ul>
-
-<div class="mt-10 grid gap-8 lg:grid-cols-2">
-	<div>
-		<p class="meta text-dusk">Docs overview, all seven SDKs</p>
-		<CopyChip value={probe.docsOverview} label="docs overview URL" class="mt-3" />
+			))
+		}
 	</div>
-	<div>
-		<p class="meta text-dusk">Source mirrors on GitHub (MPL-2.0)</p>
-		<CopyChip value={probe.mirrors} label="source mirrors URL" class="mt-3" />
+
+	<div class="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
+		<div>
+			<p class="meta text-dusk">Docs overview, all seven SDKs</p>
+			<CopyChip value={probe.docsOverview} label="docs overview URL" class="mt-3" />
+		</div>
+		<div>
+			<p class="meta text-dusk">Source mirrors on GitHub (MPL-2.0)</p>
+			<CopyChip value={probe.mirrors} label="source mirrors URL" class="mt-3" />
+		</div>
 	</div>
 </div>
+
+<script>
+	/** Tabs (the SDK) and a stepper (the step) over the server-rendered panels. */
+	const root = document.querySelector<HTMLElement>('[data-probe-setup]');
+	if (root) init(root);
+
+	function init(root: HTMLElement) {
+		const tablist = root.querySelector<HTMLElement>('[data-tablist]')!;
+		const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+		const state = new Map<string, number>(); // the step of each SDK
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		tablist.hidden = false;
+		for (const panel of panels) {
+			panel.classList.add('border-t-0');
+			panel.querySelector<HTMLElement>('[data-controls]')?.classList.replace('hidden', 'flex');
+			panel.querySelector<HTMLElement>('[data-steps-nav]')?.classList.replace('hidden', 'grid');
+		}
+
+		function showStep(panel: HTMLElement, n: number) {
+			const sections = [...panel.querySelectorAll<HTMLElement>('[data-step]')];
+			const step = Math.max(0, Math.min(n, sections.length - 1));
+			state.set(panel.dataset.slug!, step);
+			sections.forEach((s, i) => {
+				s.hidden = i !== step;
+			});
+			panel.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b, i) => {
+				if (i === step) b.setAttribute('aria-current', 'step');
+				else b.removeAttribute('aria-current');
+			});
+			panel.querySelector<HTMLButtonElement>('[data-prev]')!.disabled = step === 0;
+			panel.querySelector<HTMLButtonElement>('[data-next]')!.disabled = step === sections.length - 1;
+			panel.querySelector<HTMLElement>('[data-count]')!.textContent = `Step ${step + 1} of ${sections.length}`;
+		}
+
+		function select(slug: string, focus = false) {
+			for (const tab of tabs) {
+				const on = tab.dataset.slug === slug;
+				tab.setAttribute('aria-selected', String(on));
+				tab.tabIndex = on ? 0 : -1;
+				if (on && focus) tab.focus();
+			}
+			for (const panel of panels) {
+				const on = panel.dataset.slug === slug;
+				panel.hidden = !on;
+				if (on) {
+					showStep(panel, state.get(slug) ?? 0);
+					if (!reduceMotion.matches) {
+						panel.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
+							duration: 220,
+							easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+						});
+					}
+				}
+			}
+		}
+
+		tablist.addEventListener('click', (e) => {
+			const tab = (e.target as Element).closest<HTMLButtonElement>('[role="tab"]');
+			if (tab) select(tab.dataset.slug!);
+		});
+
+		// Arrow keys move between tabs (roving tabindex); Home and End jump to the ends.
+		tablist.addEventListener('keydown', (e) => {
+			const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+			if (i < 0) return;
+			let next = -1;
+			if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tabs.length;
+			else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+			else if (e.key === 'Home') next = 0;
+			else if (e.key === 'End') next = tabs.length - 1;
+			if (next < 0) return;
+			e.preventDefault();
+			select(tabs[next].dataset.slug!, true);
+		});
+
+		for (const panel of panels) {
+			const go = (delta: number) => showStep(panel, (state.get(panel.dataset.slug!) ?? 0) + delta);
+			panel.querySelector('[data-prev]')!.addEventListener('click', () => go(-1));
+			panel.querySelector('[data-next]')!.addEventListener('click', () => go(1));
+			panel.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b) =>
+				b.addEventListener('click', () => showStep(panel, Number(b.dataset.goto))),
+			);
+			// Left and right arrows step through the SDK's steps while the panel itself has focus.
+			panel.addEventListener('keydown', (e) => {
+				if (e.target !== panel) return;
+				if (e.key === 'ArrowRight') go(1);
+				else if (e.key === 'ArrowLeft') go(-1);
+			});
+		}
+
+		// A link such as /sentinel/#probe-go opens the Go tab.
+		function fromHash() {
+			const m = /^#probe-([a-z]+)$/.exec(location.hash);
+			if (m && tabs.some((t) => t.dataset.slug === m[1])) {
+				select(m[1]);
+				root.scrollIntoView({ block: 'start' });
+			}
+		}
+		select(tabs[0].dataset.slug!);
+		fromHash();
+		window.addEventListener('hashchange', fromHash);
+	}
+</script>
