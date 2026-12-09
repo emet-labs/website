@@ -1,0 +1,51 @@
+src/components/SdkLogo.astro
+  s_6680fb286a0016::t_748cd8ffee5709 1-32
+src/components/CopyChip.astro
+  s_6680fb286a0016::t_af985e0aa07350 34,36,38
+  s_6680fb286a0016::t_5198beac7f7de9 3-4
+src/components/ProbeSetup.astro
+  s_6680fb286a0016::t_b9eab2dad8b753 162
+  s_6680fb286a0016::t_80bae7bd19287d 79
+  s_6680fb286a0016::t_1b1580fded50f0 111
+  s_6680fb286a0016::t_590b6e7c9a9e35 45-46
+  s_6680fb286a0016::t_a925f6e7bc9b1e 3-10,14-18,21-44,47-78,80-86,89-110,112-159,161,163-170,173-277
+src/pages/sentinel.astro
+  s_6680fb286a0016::t_6783124c5e1f33 176
+  s_6680fb286a0016::t_ce379e44e8ad9c 249-250
+src/pages/index.astro
+  s_6680fb286a0016::t_0991ec8ab613f7 116
+  s_6680fb286a0016::t_7e837669836376 124-129
+  s_6680fb286a0016::t_57e4799f89931c 5
+src/assets/sdk-logos/dotnet.svg
+  s_6680fb286a0016::t_c3f9f34f348765 1
+src/assets/sdk-logos/elixir.svg
+  s_6680fb286a0016::t_af53a33528f91f 1
+src/assets/sdk-logos/go.svg
+  s_6680fb286a0016::t_0f76d57c5465bc 1
+src/assets/sdk-logos/kotlin.svg
+  s_6680fb286a0016::t_29723de96771e9 1
+src/assets/sdk-logos/python.svg
+  s_6680fb286a0016::t_5f65bf7adfabf5 1
+src/assets/sdk-logos/rust.svg
+  s_6680fb286a0016::t_663259df82415b 1
+src/assets/sdk-logos/typescript.svg
+  s_6680fb286a0016::t_39e92f04a5f2bd 1
+src/config/site.ts
+  s_6680fb286a0016::t_fd43fae65d989c 58-61,72-90,92-93,99-101,111-115,118-119,125,127-163,172-193,202-222,229,231-246,255-272,281-306,315-331
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f46b71524a2481526fed60db7fdf6ec294b703d",
+  "prompts": {},
+  "sessions": {
+    "s_6680fb286a0016": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d250284d-db19-4f50-8666-61be3577f87e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Arnab Ghosh <arnabcare21@gmail.com>"
+    }
+  }
+}
