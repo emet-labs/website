@@ -1,0 +1,43 @@
+public/sdk-icons/dotnet.svg
+  s_6680fb286a0016::t_db3fbdbb9ad092 1
+public/sdk-icons/elixir.svg
+  s_6680fb286a0016::t_66c0468ca24649 1
+public/sdk-icons/go.svg
+  s_6680fb286a0016::t_81bbdf4c11f760 1
+public/sdk-icons/jvm.svg
+  s_6680fb286a0016::t_04ae93c69652f7 1
+public/sdk-icons/python.svg
+  s_6680fb286a0016::t_23358276c91468 1
+public/sdk-icons/rust.svg
+  s_6680fb286a0016::t_d69d2f74e4b58f 1
+public/sdk-icons/typescript.svg
+  s_6680fb286a0016::t_a43d10c3f528f4 1
+src/components/CopyChip.astro
+  s_6680fb286a0016::t_2919a449da5127 1-104
+src/components/ProbeSetup.astro
+  s_6680fb286a0016::t_bcdcc46167efdb 1-61
+src/components/SdkIcon.astro
+  s_6680fb286a0016::t_f8dbe6545dc7e4 1-26
+src/config/site.ts
+  s_6680fb286a0016::t_8a914c1435d8c4 57-189
+src/pages/index.astro
+  s_6680fb286a0016::t_f1f69fb15add6d 5,8,37,111-141
+src/pages/sentinel.astro
+  s_6680fb286a0016::t_b793a99807d378 6,9,151,155,163,175-178,180,215-216,236-261,464
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "76224f39f7275aa7ec10468e29bb2ccee9f5930d",
+  "prompts": {},
+  "sessions": {
+    "s_6680fb286a0016": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d250284d-db19-4f50-8666-61be3577f87e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Arnab Ghosh <arnabcare21@gmail.com>"
+    }
+  }
+}
