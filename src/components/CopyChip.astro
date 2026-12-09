@@ -30,14 +30,14 @@ const html = value
 	.join('\n');
 ---
 
-<div class:list={['chip flex flex-col gap-2 rounded-sm bg-mist p-2 sm:flex-row sm:items-start', className]} data-copy-chip>
+<div class:list={['chip flex flex-col gap-2 rounded-sm bg-mist p-2', className]} data-copy-chip>
 	<pre
-		class="min-w-0 flex-1 px-2 py-1.5 text-code whitespace-pre-wrap text-ink [overflow-wrap:anywhere] sm:text-small"
+		class="min-w-0 px-2 py-1.5 text-code whitespace-pre-wrap text-ink [overflow-wrap:anywhere] sm:text-small"
 		role="group"
 		aria-label={label}><code set:html={html} /></pre>
 	<button
 		type="button"
-		class="copy-button flex min-h-11 min-w-[5.25rem] shrink-0 items-center justify-center rounded-sm border border-line-strong bg-card px-3 text-label font-medium text-ink transition-colors duration-200 hover:border-ink data-[copied]:border-ink data-[copied]:bg-ink data-[copied]:text-white sm:min-h-9"
+		class="copy-button flex min-h-11 min-w-[5.25rem] shrink-0 items-center self-end justify-center rounded-sm border border-line-strong bg-card px-3 text-label font-medium text-ink transition-colors duration-200 hover:border-ink data-[copied]:border-ink data-[copied]:bg-ink data-[copied]:text-white sm:min-h-9"
 		aria-label={`Copy ${label}`}
 		data-copy-value={value.replace(/\r\n?/g, '\n')}
 		hidden
